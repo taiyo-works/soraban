@@ -8,3 +8,4 @@
 | `soraban_6day_sprint.md`、`soraban_6day_sprint_v2.md` | 2026-04 の 6 日間スプリント指示書（4/30 デモ） | デモは終了。スプリントは `docs/sprints/` が正 |
 | `SanFlightGuard_Setup.md`、`soraban_hinomori_Setup.md` | 2026-04 の開発キックオフ指示書（旧名称・旧環境） | 名称・環境・リポジトリが現行と異なる |
 | `yonago-regulations-mock.md` | 4/30 デモ用の米子市の mock 規制データ | デモ用。判定は制度データと出典台帳が正 |
+| `spec-2026-11-28.md` | 2026-06〜11 の製品仕様書（申請支援機能の仕様と、運航管理の追記 §13） | 2026-11-29 の再企画で `docs/spec.md` を全面的に書き直した |
