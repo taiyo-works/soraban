@@ -7,8 +7,9 @@
 
 | 項目 | 状況 |
 |---|---|
-| 申請書様式（xlsx）、FPR ガイドライン（PDF）、航空局・DIPS のページ、DIPS 利用規約 | **2026-11-29 の作業環境では、取得できなかった。** ホスト `www.ossportal.dips.mlit.go.jp` と `www.mlit.go.jp` への接続が、環境の許可の外（プロキシが 403 を返した）。迂回していない |
-| この資料の根拠 | リポジトリ内の過去の記録：`docs/references/dips-api-application-draft.md`（2026-10-21、様式を直接読んだ記録）、`dips-fpr-guideline-findings.md`（ガイドライン 1.10 版の全頁の精読記録）。**今回は原本と照合していない** |
+| FPR ガイドライン（PDF）、航空局・DIPS のページ | 2026-11-29 に原本を確認済み（手続き、提出先、所要期間、API の範囲。§7） |
+| 申請書様式（xlsx）、DIPS 利用規約 | **原本の中身は未確認。** xlsx は取得できたが中身を読めず、利用規約は未読 |
+| 様式の項番・項目名の根拠 | `docs/references/dips-api-application-draft.md`（2026-10-21、様式を直接読んだ記録） |
 | 帰結 | 下の項番・項目名・選択肢は、**提出前に、ユーザーが最新の様式（xlsx）を開いて照合する**（§4 のチェックリストの先頭）。様式が更新されていれば、そちらを正とする |
 
 原本の URL は §7 の出典一覧にある。
@@ -203,9 +204,9 @@ DIPS2.0 API（飛行計画通報）の検証環境の利用を希望し、
 | 出典 | URL | 版 | 今回の状態 | 該当箇所 |
 |---|---|---|---|---|
 | DIPS2.0 API 利用申請書（様式） | https://www.ossportal.dips.mlit.go.jp/guide/fiss/DIPS2.0_API_Application_Forms.xlsx | 不明 | **取得できず。※要再確認**（`www.ossportal.dips.mlit.go.jp` が環境の許可の外、403）。項番は 2026-10-21 の記録（`docs/references/dips-api-application-draft.md`）による | 全シート |
-| DIPS2.0 API（飛行計画通報）接続システム向けガイドライン | https://www.ossportal.dips.mlit.go.jp/guide/fiss/DIPS2.0_API%EF%BC%88FPR%EF%BC%89_Guideline.pdf | 1.10 版（2026-08-26）。版は精読記録による | **取得できず。※要再確認**。精読記録 `docs/references/dips-fpr-guideline-findings.md` 経由 | §1.2〜1.3（p5）、§3.1〜3.3（p64〜67）、p9、p13、p18 |
-| 航空局「無人航空機」DIPS のページ | https://www.mlit.go.jp/koku/koku_ua_dips.html | — | **取得できず。※要再確認**（`www.mlit.go.jp` が許可の外、403） | — |
-| DIPS2.0 マニュアルのページ | https://www.ossportal.dips.mlit.go.jp/portal/manual/ | — | **取得できず。※要再確認**（同上のホスト） | — |
+| DIPS2.0 API（飛行計画通報）接続システム向けガイドライン | https://www.ossportal.dips.mlit.go.jp/guide/fiss/DIPS2.0_API%EF%BC%88FPR%EF%BC%89_Guideline.pdf | 1.10 版（2026-08-26） | 2026-11-29、オーケストレーターの Web 取得で原本を確認（HTTP 200）。利用申請書をメールで提出、提出先 無人航空機安全課 hqt-jcab.mujin@ki.mlit.go.jp、クライアント ID の通知まで最大約 1 か月、利用規約への同意（p5）、API は通報受付・飛行計画取得・飛行禁止エリア取得の 3 本（p27〜63）、取消・削除 API の記載なし、本番での負荷・異常系試験の禁止（p65）、認証は OpenID Connect（p8〜25）。p65 の検証の流れは図のみで文字としては読めず | §1.2〜1.4（p5〜6）、§2、§3.1〜3.3（p64〜67） |
+| 航空局「無人航空機」DIPS のページ | https://www.mlit.go.jp/koku/koku_ua_dips.html | 2026-06-22 更新の欄 | 2026-11-29、オーケストレーターの Web 取得で確認。API は「無人航空機に関する運航管理システム等を整備する法人・団体」向けと記載 | API の整備状況・利用手続き |
+| DIPS2.0 マニュアルのページ | https://www.ossportal.dips.mlit.go.jp/portal/manual/ | — | 2026-11-29、オーケストレーターの Web 取得で確認。FPR ガイドラインの登録日 2026-08-26 | — |
 | DIPS 利用規約 | https://www.ossportal.dips.mlit.go.jp/contents/portal/termsDetails.html | — | **取得できず。※要再確認**。API 利用に関わる条項（再配布、他社への提供、アカウントの扱いなど）は、ユーザーが原本で読む | — |
 | 提供元の情報 | `docs/provider-info.md` | ユーザーの入力（2026-10-31） | 参照 | 名称・郵便番号・所在地・電話・問い合わせメール |
 
