@@ -642,7 +642,9 @@ button.sb-state::after {
  * （値＋絵＋間は、等倍で約 110px、文字 200% で約 200px）。 */
 .sb-input[type="date"],
 .sb-input[type="time"] {
-  padding-inline: 8px;
+  /* 左右 4px（以前は 8px）。字体の輪郭補正（ヒンティング）で桁の送りが整数に丸まる環境（CI のランナー）では、
+   * 文字 200% の値の幅が約 2.8px 広がる（167.2 → 170.0）。余り 0.4px では収まらず落ちたため、余白を 8px 空ける。 */
+  padding-inline: 4px;
   letter-spacing: 0;
 }
 /* v4（2026-12）：幅 400px 以下では左右の余白を 4px に。320 幅・文字 200% で、日付の値（数字の字幅で 2px ほど変わる）とカレンダーの絵が重ならない余裕を取る（N3-4） */
@@ -1160,6 +1162,10 @@ input.sb-radio:disabled {
 .sb-intro {
   padding: 8px 16px 4px;
   background: var(--sb-base);
+  /* 字詰め（kern）を切る。Noto Sans JP は和文の約物に kern を持つが、端末の代用の字体（IPA ゴシック等）は持たない。
+   * 字体が入れ替わると、同じ文字列でも幅が数 px 変わり（27 字で 3px）、後ろの文字の位置が動いて CLS（0.00009）が出る。
+   * CI のランナー（IPA ゴシックのみ）で sprint11b.spec の「見出し内の CLS は 0」が落ちた原因。和文の全角の組は kern に頼らない。 */
+  font-kerning: none;
 }
 .sb-intro-inner {
   max-width: 1120px;

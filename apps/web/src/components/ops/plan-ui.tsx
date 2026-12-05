@@ -592,7 +592,9 @@ export function ReportStatusBox({ status, changes }: { readonly status: ReportSt
         </span>
         <span className="pt-0.5" data-testid="plan-report-status-label">{status.label}</span>
       </p>
-      {status.detail && status.code !== "reported" ? <p data-note="" className="pl-10 sb-num text-sm tnum text-sb-ink-2">{status.detail}</p> : null}
+      {/* 日時・番号の行は字下げしない。375 幅（箱の幅 311px）で「2027-01-05 11:00・番号 FP-…」は約 280px だが、字下げ 40px を付けると約 320px になり、
+          字体の輪郭補正で桁の送りが整数に丸まる環境（CI のランナー）では 1 行に収まらず、主画面・作業台が 21px 長くなる。 */}
+      {status.detail && status.code !== "reported" ? <p data-note="" className="sb-num text-sm tnum text-sb-ink-2">{status.detail}</p> : null}
       {changes.length > 0 ? (
         <div className="opx-note opx-note-lg ml-10 flex flex-col gap-1" data-testid="plan-report-changes">
           <p data-note="" className="text-sm font-medium text-sb-ink">通報時から変わった点</p>
