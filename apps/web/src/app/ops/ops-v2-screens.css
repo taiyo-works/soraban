@@ -1087,3 +1087,77 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
   font-weight: 600;
   color: var(--sb-ink);
 }
+
+/* ===== v4：現場の飛行前の確認の進み具合（計器の目盛り）と、済んだ枠を詰める =====
+ * 数字は大きく（現場は 18px の本文の上に 40px の数字）。棒は主色の 1 本だけで、文字でも同じ数を出す（色だけに頼らない）。
+ * 済んだ枠は、内容は消さずに余白だけを詰めて、画面の長さを縮める（押す部品の寸法は変えない）。 */
+.field-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.field-progress-count {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.field-progress-done {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.field-progress-bar {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--sb-r-s);
+  background: var(--sb-sunken);
+  overflow: hidden;
+}
+.field-progress-bar::-webkit-progress-bar {
+  background: var(--sb-sunken);
+  border-radius: var(--sb-r-s);
+}
+.field-progress-bar::-webkit-progress-value {
+  background: var(--sb-primary);
+  border-radius: var(--sb-r-s);
+}
+.field-progress-bar::-moz-progress-bar {
+  background: var(--sb-primary);
+  border-radius: var(--sb-r-s);
+}
+.opx-box.opx-box-done {
+  gap: 8px;
+  padding-block: 10px;
+}
+
+/* ===== v4：日誌の一覧は紙の飛行日誌の台帳のように =====
+ * カードを 1 枚ずつ浮かせず、1 枚の紙面に行を積み、行の間は細い罫線だけ。上端は墨の 2px（台帳の見出しの罫）。
+ * 取消済みの行は、色以外の印として破線の縁を残す（カードの見た目のまま。:has で除く）。押せる範囲・最小の高さ 72 は変えない。 */
+[data-testid="journal-list"] {
+  gap: 0;
+  border-top: 2px solid var(--sb-ink);
+  border-radius: 0 0 var(--sb-r-l) var(--sb-r-l);
+  background: var(--sb-surface);
+  box-shadow: inset 0 0 0 var(--sb-rule-w) var(--sb-rule);
+}
+[data-testid="journal-list"] > li + li {
+  border-top: var(--sb-rule-w) solid var(--sb-rule);
+}
+[data-testid="journal-list"] > li > .sb-card:not(:has([data-result="voided"])) {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+[data-testid="journal-list"] [data-testid="journal-row-takeoff-landing"],
+[data-testid="journal-list"] [data-testid="journal-row-minutes"] {
+  font-size: 1.25rem;
+  font-weight: 600;
+}

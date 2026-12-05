@@ -595,6 +595,13 @@ export function FieldClient({
       d.status === "unmet" ? "unmet" : d.status === "confirmed" ? "confirmed_auto" : human ? "confirmed_human" : "needs_check";
     return { d, human, effective, canConfirm: d.status === "needs_check" && !human && d.key !== "report" && view.canRecord && !cancelled };
   });
+  // v4：飛行前の確認の進み具合（確認済みの数／全体）。異常・未充足は「済み」に数えない
+  const progressTotal = FIELD_CHECK_ITEMS.length + 2 + docRows.length;
+  const progressDone =
+    FIELD_CHECK_ITEMS.filter((i) => state.checks[i].done && !state.checks[i].abnormal).length +
+    (state.round.restriction.done ? 1 : 0) +
+    (state.round.site.done && !state.round.site.attention ? 1 : 0) +
+    docRows.filter((r) => r.effective === "confirmed_auto" || r.effective === "confirmed_human").length;
   const docsEl = (
     <section aria-labelledby="field-h-docs" className="flex flex-col gap-3" data-testid="field-docs">
       <h3 id="field-h-docs" className="text-xl font-bold">
@@ -845,6 +852,14 @@ export function FieldClient({
         {FIELD_ROUND_LABEL(state.round.index + 1)}
         {inFlight ? "（飛行中）" : ""}
       </p>
+      {/* v4（2026-12）：飛行前の確認の進み具合（計器の目盛り）。確認の 4 項目・自粛要請・現場状況・書類の行を数える。描くだけで判断はしない */}
+      <div className="field-progress" data-testid="field-progress">
+        <p className="field-progress-count">
+          <span className="sb-num tabular-nums field-progress-done" data-testid="field-progress-done">{progressDone}</span>
+          <span className="sb-num tabular-nums"> / {progressTotal}</span> 項目 確認済み
+        </p>
+        <progress className="field-progress-bar" max={progressTotal} value={progressDone} aria-label={`飛行前の確認 ${progressTotal} 項目のうち ${progressDone} 項目 確認済み`} />
+      </div>
       <ul className="flex flex-col gap-3">
         {FIELD_CHECK_ITEMS.map((item) => {
           const c = state.checks[item];
