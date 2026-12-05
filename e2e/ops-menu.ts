@@ -33,3 +33,15 @@ export const expandNextActions = async (page: Page): Promise<void> => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 };
+
+/**
+ * v4（2026-12）：現場の画面で、済んだ確認の枠はたたまれる（field-fold-*）。中の結果・取り消すを使う前に開く。
+ * たたまれていない（未・異常あり・注意あり）ときは何もしない。
+ */
+export const openFieldFold = async (page: Page, id: string): Promise<void> => {
+  const fold = page.getByTestId(`field-fold-${id}`);
+  if ((await fold.count()) === 0) return;
+  if (await fold.evaluate((el) => (el as HTMLDetailsElement).open)) return;
+  await fold.locator(":scope > summary").click();
+  await expect(fold).toHaveAttribute("open", "");
+};

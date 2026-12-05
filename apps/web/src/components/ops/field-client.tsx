@@ -7,7 +7,7 @@
 //   - 飛行中だけ画面の消灯を防ぐ（Screen Wake Lock。非対応なら控えめな注記だけ）。
 //   - 押す部品は高さ 56px 以上、離陸・着陸は 80px 以上。文字は 18px 以上。状態は文字と記号で示し、色だけで区別しない。
 //   - 見た目は最低限。磨き込みは designer。
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   EMERGENCY_DESIGNATED_WARNING,
   FIELD_AFTER_ENTRY_LABEL,
@@ -152,6 +152,27 @@ const KIND_LABEL: Readonly<Record<OutboxEntry["kind"], string>> = {
   inspection: "日常点検",
   journal: "日誌",
 };
+
+/**
+ * v4（2026-12）：済んだ確認の枠をたたむ。見出しの行（題と状態・時刻）だけを出し、押すと中身（結果・記録を見る・取り消す）が開く。
+ * 異常あり・注意ありはたたまない（警告を隠さない）。たたんでも中身は DOM に残り、何も保存・送信しない。
+ */
+function FieldFold({ fold, id, head, children }: { readonly fold: boolean; readonly id: string; readonly head: ReactNode; readonly children: ReactNode }) {
+  if (!fold) {
+    return (
+      <>
+        {head}
+        {children}
+      </>
+    );
+  }
+  return (
+    <details className="field-fold" data-testid={`field-fold-${id}`}>
+      <summary className="field-fold-summary">{head}</summary>
+      <div className="field-fold-body">{children}</div>
+    </details>
+  );
+}
 
 export function FieldClient({
   initial,
@@ -676,32 +697,37 @@ export function FieldClient({
       data-testid="field-restriction"
       data-done={rs.done ? "true" : "false"}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h3 id="field-h-restriction" className="text-xl font-bold">
-          {FIELD_RESTRICTION_LABEL}
-        </h3>
-        <p className="text-xl font-bold" data-testid="field-restriction-state">
-          <span aria-hidden>{rs.done ? FIELD_STATE_MARK.done : FIELD_STATE_MARK.todo} </span>
-          {rs.done ? FIELD_STATE_DONE : FIELD_STATE_TODO}
-          {rs.at ? <span className="sb-num tabular-nums">（{hm(rs.at)}）</span> : null}
-        </p>
-      </div>
-      <p data-testid="field-restriction-note">{view.round.restriction.note}</p>
-      {view.round.restriction.url ? (
-        <a href={view.round.restriction.url} target="_blank" rel="noopener noreferrer" className={BTN_OUTLINE} data-testid="field-restriction-link">
-          {view.round.restriction.sourceTitle}を開く
-        </a>
-      ) : null}
-      {!rs.done && view.canRecord && !cancelled ? (
-        <button type="button" className={BTN} data-testid="field-restriction-submit" onClick={() => onCheck("flight_restriction")}>
-          {FIELD_RESTRICTION_ACTION}
-        </button>
-      ) : null}
-      {rs.eventId && view.canRecord ? (
-        <button type="button" className={BTN_OUTLINE} data-testid="field-restriction-undo" onClick={() => onUndo(rs.eventId!, FIELD_RESTRICTION_LABEL)}>
-          {FIELD_UNDO_LABEL}
-        </button>
-      ) : null}
+      <FieldFold fold={rs.done} id="restriction"
+        head={
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h3 id="field-h-restriction" className="text-xl font-bold">
+            {FIELD_RESTRICTION_LABEL}
+          </h3>
+          <p className="text-xl font-bold" data-testid="field-restriction-state">
+            <span aria-hidden>{rs.done ? FIELD_STATE_MARK.done : FIELD_STATE_MARK.todo} </span>
+            {rs.done ? FIELD_STATE_DONE : FIELD_STATE_TODO}
+            {rs.at ? <span className="sb-num tabular-nums">（{hm(rs.at)}）</span> : null}
+          </p>
+        </div>
+        }
+      >
+        <p data-testid="field-restriction-note">{view.round.restriction.note}</p>
+        {view.round.restriction.url ? (
+          <a href={view.round.restriction.url} target="_blank" rel="noopener noreferrer" className={BTN_OUTLINE} data-testid="field-restriction-link">
+            {view.round.restriction.sourceTitle}を開く
+          </a>
+        ) : null}
+        {!rs.done && view.canRecord && !cancelled ? (
+          <button type="button" className={BTN} data-testid="field-restriction-submit" onClick={() => onCheck("flight_restriction")}>
+            {FIELD_RESTRICTION_ACTION}
+          </button>
+        ) : null}
+        {rs.eventId && view.canRecord ? (
+          <button type="button" className={BTN_OUTLINE} data-testid="field-restriction-undo" onClick={() => onUndo(rs.eventId!, FIELD_RESTRICTION_LABEL)}>
+            {FIELD_UNDO_LABEL}
+          </button>
+        ) : null}
+      </FieldFold>
     </section>
   );
 
@@ -718,128 +744,133 @@ export function FieldClient({
       data-done={st.done ? "true" : "false"}
       data-attention={st.attention ? "true" : "false"}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h3 id="field-h-site" className="text-xl font-bold">
-          現場状況
-        </h3>
-        <p className="text-xl font-bold" data-testid="field-site-state">
-          <span aria-hidden>{!st.done ? FIELD_STATE_MARK.todo : st.attention ? FIELD_STATE_MARK.abnormal : FIELD_STATE_MARK.done} </span>
-          {!st.done ? FIELD_STATE_TODO : st.attention ? "注意あり" : FIELD_STATE_DONE}
-          {st.at ? <span className="sb-num tabular-nums">（{hm(st.at)}）</span> : null}
-        </p>
-      </div>
-      {st.done && st.values ? (
-        <ul className="flex flex-col gap-1" data-testid="field-site-values">
-          {SITE_FIELDS.map((f) => {
-            const key = f === "third_party" ? "thirdParty" : f === "other_aircraft" ? "otherAircraft" : f;
-            const val = (st.values as unknown as Record<string, string>)[key];
-            return (
-              <li key={f}>
-                {SITE_FIELD_LABEL[f]}：{SITE_OPTIONS[f].find((o) => o.value === val)?.label ?? val}
-              </li>
-            );
-          })}
-          <li>風速：{st.values.windMs === null ? "未入力" : `${st.values.windMs} m/s`}</li>
-          <li>気温：{st.values.tempC === null ? "未入力" : `${st.values.tempC} ℃`}</li>
-          {view.round.site.note ? <li data-testid="field-site-recorded-note">備考：{view.round.site.note}</li> : null}
-        </ul>
-      ) : null}
-      {!st.done && view.canRecord && !cancelled ? (
-        <div className="flex flex-col gap-3" data-testid="field-site-form">
-          {SITE_FIELDS.map((f) => (
-            <div key={f} role="radiogroup" aria-label={SITE_FIELD_LABEL[f]} className="flex flex-col gap-3">
-              <p className="font-bold">{SITE_FIELD_LABEL[f]}</p>
-              <div className="grid grid-cols-2 gap-3">
-                {SITE_OPTIONS[f].map((o) => {
-                  const on = siteSel[f] === o.value;
-                  return (
-                    <button
-                      key={o.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      className={on ? BTN_SEL : BTN_OUTLINE}
-                      data-testid={`field-site-${f}-${o.value}`}
-                      onClick={() => setSiteSel((cur) => ({ ...cur, [f]: o.value }))}
-                    >
-                      <span aria-hidden>{on ? "◉" : "○"}</span>
-                      {o.label}
-                      {o.attention ? <span aria-hidden>！</span> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-wind">
-              風速（m/s・任意）
-              <input
-                id="field-site-wind"
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                min={SITE_WIND_RANGE.min}
-                max={SITE_WIND_RANGE.max}
-                className="sb-input !min-h-14 w-full px-3 !text-lg font-normal"
-                value={siteWind}
-                onChange={(e) => setSiteWind(e.target.value)}
-                data-testid="field-site-wind"
-              />
-            </label>
-            <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-temp">
-              気温（℃・任意）
-              <input
-                id="field-site-temp"
-                type="number"
-                inputMode="decimal"
-                step="0.1"
-                min={SITE_TEMP_RANGE.min}
-                max={SITE_TEMP_RANGE.max}
-                className="sb-input !min-h-14 w-full px-3 !text-lg font-normal"
-                value={siteTemp}
-                onChange={(e) => setSiteTemp(e.target.value)}
-                data-testid="field-site-temp"
-              />
-            </label>
-          </div>
-          <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-note">
-            備考{draftAttention ? "（必須）" : "（任意）"}
-            <textarea
-              id="field-site-note"
-              rows={2}
-              maxLength={SITE_NOTE_MAX}
-              className="sb-input !min-h-14 w-full px-3 py-2 !text-lg font-normal"
-              value={siteNote}
-              onChange={(e) => setSiteNote(e.target.value)}
-              aria-required={draftAttention}
-              data-testid="field-site-note"
-            />
-          </label>
-          {draftAttention ? (
-            <p className={BOX_NOTE} data-testid="field-site-note-required">
-              {SITE_NOTE_REQUIRED_MESSAGE}備考は端末に残さないため、通信できるときに記録します。
-            </p>
-          ) : null}
-          {siteMsg ? (
-            <p className={BOX_WARN} role="alert" data-testid="field-site-error">
-              {siteMsg}
-            </p>
-          ) : null}
-          <button type="button" className={BTN} disabled={!siteCanSubmit || siteBusy} data-testid="field-site-submit" onClick={() => void onSiteSubmit()}>
-            現場状況を記録する
-          </button>
-          {!draftSite ? <p data-testid="field-site-hint">第三者・他機・雨・視程を選ぶと記録できます（風速・気温は未入力でも記録できます）。</p> : null}
+      <FieldFold fold={st.done && !st.attention} id="site"
+        head={
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h3 id="field-h-site" className="text-xl font-bold">
+            現場状況
+          </h3>
+          <p className="text-xl font-bold" data-testid="field-site-state">
+            <span aria-hidden>{!st.done ? FIELD_STATE_MARK.todo : st.attention ? FIELD_STATE_MARK.abnormal : FIELD_STATE_MARK.done} </span>
+            {!st.done ? FIELD_STATE_TODO : st.attention ? "注意あり" : FIELD_STATE_DONE}
+            {st.at ? <span className="sb-num tabular-nums">（{hm(st.at)}）</span> : null}
+          </p>
         </div>
-      ) : null}
-      <p className="text-sb-ink" data-testid="field-site-threshold-note">
-        {SITE_THRESHOLD_NOTE}
-      </p>
-      {st.eventId && view.canRecord ? (
-        <button type="button" className={BTN_OUTLINE} data-testid="field-site-undo" onClick={() => onUndo(st.eventId!, "現場状況")}>
-          {FIELD_UNDO_LABEL}
-        </button>
-      ) : null}
+        }
+      >
+        {st.done && st.values ? (
+          <ul className="flex flex-col gap-1" data-testid="field-site-values">
+            {SITE_FIELDS.map((f) => {
+              const key = f === "third_party" ? "thirdParty" : f === "other_aircraft" ? "otherAircraft" : f;
+              const val = (st.values as unknown as Record<string, string>)[key];
+              return (
+                <li key={f}>
+                  {SITE_FIELD_LABEL[f]}：{SITE_OPTIONS[f].find((o) => o.value === val)?.label ?? val}
+                </li>
+              );
+            })}
+            <li>風速：{st.values.windMs === null ? "未入力" : `${st.values.windMs} m/s`}</li>
+            <li>気温：{st.values.tempC === null ? "未入力" : `${st.values.tempC} ℃`}</li>
+            {view.round.site.note ? <li data-testid="field-site-recorded-note">備考：{view.round.site.note}</li> : null}
+          </ul>
+        ) : null}
+        {!st.done && view.canRecord && !cancelled ? (
+          <div className="flex flex-col gap-3" data-testid="field-site-form">
+            {SITE_FIELDS.map((f) => (
+              <div key={f} role="radiogroup" aria-label={SITE_FIELD_LABEL[f]} className="flex flex-col gap-3">
+                <p className="font-bold">{SITE_FIELD_LABEL[f]}</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {SITE_OPTIONS[f].map((o) => {
+                    const on = siteSel[f] === o.value;
+                    return (
+                      <button
+                        key={o.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        className={on ? BTN_SEL : BTN_OUTLINE}
+                        data-testid={`field-site-${f}-${o.value}`}
+                        onClick={() => setSiteSel((cur) => ({ ...cur, [f]: o.value }))}
+                      >
+                        <span aria-hidden>{on ? "◉" : "○"}</span>
+                        {o.label}
+                        {o.attention ? <span aria-hidden>！</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-wind">
+                風速（m/s・任意）
+                <input
+                  id="field-site-wind"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min={SITE_WIND_RANGE.min}
+                  max={SITE_WIND_RANGE.max}
+                  className="sb-input !min-h-14 w-full px-3 !text-lg font-normal"
+                  value={siteWind}
+                  onChange={(e) => setSiteWind(e.target.value)}
+                  data-testid="field-site-wind"
+                />
+              </label>
+              <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-temp">
+                気温（℃・任意）
+                <input
+                  id="field-site-temp"
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min={SITE_TEMP_RANGE.min}
+                  max={SITE_TEMP_RANGE.max}
+                  className="sb-input !min-h-14 w-full px-3 !text-lg font-normal"
+                  value={siteTemp}
+                  onChange={(e) => setSiteTemp(e.target.value)}
+                  data-testid="field-site-temp"
+                />
+              </label>
+            </div>
+            <label className="flex flex-col gap-1 font-bold" htmlFor="field-site-note">
+              備考{draftAttention ? "（必須）" : "（任意）"}
+              <textarea
+                id="field-site-note"
+                rows={2}
+                maxLength={SITE_NOTE_MAX}
+                className="sb-input !min-h-14 w-full px-3 py-2 !text-lg font-normal"
+                value={siteNote}
+                onChange={(e) => setSiteNote(e.target.value)}
+                aria-required={draftAttention}
+                data-testid="field-site-note"
+              />
+            </label>
+            {draftAttention ? (
+              <p className={BOX_NOTE} data-testid="field-site-note-required">
+                {SITE_NOTE_REQUIRED_MESSAGE}備考は端末に残さないため、通信できるときに記録します。
+              </p>
+            ) : null}
+            {siteMsg ? (
+              <p className={BOX_WARN} role="alert" data-testid="field-site-error">
+                {siteMsg}
+              </p>
+            ) : null}
+            <button type="button" className={BTN} disabled={!siteCanSubmit || siteBusy} data-testid="field-site-submit" onClick={() => void onSiteSubmit()}>
+              現場状況を記録する
+            </button>
+            {!draftSite ? <p data-testid="field-site-hint">第三者・他機・雨・視程を選ぶと記録できます（風速・気温は未入力でも記録できます）。</p> : null}
+          </div>
+        ) : null}
+        <p className="text-sb-ink" data-testid="field-site-threshold-note">
+          {SITE_THRESHOLD_NOTE}
+        </p>
+        {st.eventId && view.canRecord ? (
+          <button type="button" className={BTN_OUTLINE} data-testid="field-site-undo" onClick={() => onUndo(st.eventId!, "現場状況")}>
+            {FIELD_UNDO_LABEL}
+          </button>
+        ) : null}
+      </FieldFold>
     </section>
   );
 
@@ -868,192 +899,197 @@ export function FieldClient({
           const time = c.at ? hm(c.at) : null;
           return (
             <li key={item} className={!c.done ? BOX_TODO : c.abnormal ? BOX_BAD : BOX_DONE} data-testid={`field-item-${item}`} data-done={c.done ? "true" : "false"}>
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <h3 className="text-xl font-bold">{FIELD_CHECK_ITEM_LABEL[item]}</h3>
-                <p className="text-xl font-bold" data-testid={`field-item-state-${item}`}>
-                  <span aria-hidden>{mark} </span>
-                  {word}
-                  {time ? <span className="sb-num">（{time}）</span> : null}
-                </p>
-              </div>
+              <FieldFold fold={c.done && !c.abnormal} id={item}
+                head={
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <h3 className="text-xl font-bold">{FIELD_CHECK_ITEM_LABEL[item]}</h3>
+                  <p className="text-xl font-bold" data-testid={`field-item-state-${item}`}>
+                    <span aria-hidden>{mark} </span>
+                    {word}
+                    {time ? <span className="sb-num">（{time}）</span> : null}
+                  </p>
+                </div>
+                }
+              >
 
-              {item === "inspection" ? (
-                <>
-                  {c.done && c.abnormal ? (
-                    <p className={BOX_WARN} role="alert" data-testid="field-inspection-abnormal">
-                      <span className="text-xl font-bold">！ 異常あり</span>
-                      {INSPECTION_ABNORMAL_GUIDANCE}
-                    </p>
-                  ) : null}
-                  {c.done ? (
-                    <a href={`/ops/inspections/${c.inspectionId}`} className={BTN_OUTLINE} data-testid="field-inspection-view">
-                      点検の記録を見る
-                    </a>
-                  ) : view.canInspect ? (
-                    <>
-                      {/* 点検の免責（Sprint 18-3）。点検の入力（/ops/inspections/new）の先頭にも同じ文が出る */}
-                      <p data-testid="inspection-disclaimer">
-                        {DISCLAIMER_INSPECTION}
+                {item === "inspection" ? (
+                  <>
+                    {c.done && c.abnormal ? (
+                      <p className={BOX_WARN} role="alert" data-testid="field-inspection-abnormal">
+                        <span className="text-xl font-bold">！ 異常あり</span>
+                        {INSPECTION_ABNORMAL_GUIDANCE}
                       </p>
-                      <a href={inspectionNewHref(planId)} className={BTN} data-testid="field-inspection-link">
-                        {FIELD_CHECK_ACTION_LABEL.inspection}
+                    ) : null}
+                    {c.done ? (
+                      <a href={`/ops/inspections/${c.inspectionId}`} className={BTN_OUTLINE} data-testid="field-inspection-view">
+                        点検の記録を見る
                       </a>
-                    </>
-                  ) : (
-                    <p>今日の飛行前の点検がありません。点検できる人に依頼してください。</p>
-                  )}
-                </>
-              ) : null}
+                    ) : view.canInspect ? (
+                      <>
+                        {/* 点検の免責（Sprint 18-3）。点検の入力（/ops/inspections/new）の先頭にも同じ文が出る */}
+                        <p data-testid="inspection-disclaimer">
+                          {DISCLAIMER_INSPECTION}
+                        </p>
+                        <a href={inspectionNewHref(planId)} className={BTN} data-testid="field-inspection-link">
+                          {FIELD_CHECK_ACTION_LABEL.inspection}
+                        </a>
+                      </>
+                    ) : (
+                      <p>今日の飛行前の点検がありません。点検できる人に依頼してください。</p>
+                    )}
+                  </>
+                ) : null}
 
-              {item === "emergency_airspace" ? (
-                <>
-                  {c.done ? (
-                    <p data-testid="field-emergency-result">
-                      {c.result ? FIELD_CHECK_RESULT_LABEL[c.result] : ""}
-                      {c.source ? `（${view.emergencySources.find((s) => s.id === c.source)?.title ?? c.source}）` : ""}
+                {item === "emergency_airspace" ? (
+                  <>
+                    {c.done ? (
+                      <p data-testid="field-emergency-result">
+                        {c.result ? FIELD_CHECK_RESULT_LABEL[c.result] : ""}
+                        {c.source ? `（${view.emergencySources.find((s) => s.id === c.source)?.title ?? c.source}）` : ""}
+                      </p>
+                    ) : null}
+                    <p className="text-sb-ink" data-testid="field-emergency-note">
+                      {view.round.emergencyNote}
                     </p>
-                  ) : null}
-                  <p className="text-sb-ink" data-testid="field-emergency-note">
-                    {view.round.emergencyNote}
-                  </p>
-                  {view.emergencySources.map((src) => (
-                    <a
-                      key={src.id}
-                      href={src.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={BTN_OUTLINE}
-                      data-testid="field-emergency-link"
-                    >
-                      {src.title}を開く
-                    </a>
-                  ))}
-                  {!c.done && view.canRecord && !cancelled ? (
-                    <div className="flex flex-col gap-3">
-                      <label className="flex flex-col gap-1 font-bold" htmlFor="field-em-source">
-                        確認した情報源
-                      </label>
-                      <select
-                        id="field-em-source"
-                        className="sb-input !min-h-14 w-full !text-lg"
-                        value={emSource}
-                        onChange={(e) => setEmSource(e.target.value)}
-                        data-testid="field-em-source"
+                    {view.emergencySources.map((src) => (
+                      <a
+                        key={src.id}
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={BTN_OUTLINE}
+                        data-testid="field-emergency-link"
                       >
-                        <option value="">選んでください</option>
-                        {view.emergencySources.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.title}
-                          </option>
-                        ))}
-                      </select>
-                      <div role="radiogroup" aria-label="緊急用務空域の確認結果" className="flex flex-col gap-3">
-                        {(["not_designated", "designated"] as const).map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            role="radio"
-                            aria-checked={emResult === r}
-                            className={emResult === r ? BTN_SEL : BTN_OUTLINE}
-                            data-testid={`field-em-result-${r}`}
-                            onClick={() => setEmResult(r)}
-                          >
-                            <span aria-hidden>{emResult === r ? "◉" : "○"}</span>
-                            {FIELD_CHECK_RESULT_LABEL[r]}
-                          </button>
-                        ))}
+                        {src.title}を開く
+                      </a>
+                    ))}
+                    {!c.done && view.canRecord && !cancelled ? (
+                      <div className="flex flex-col gap-3">
+                        <label className="flex flex-col gap-1 font-bold" htmlFor="field-em-source">
+                          確認した情報源
+                        </label>
+                        <select
+                          id="field-em-source"
+                          className="sb-input !min-h-14 w-full !text-lg"
+                          value={emSource}
+                          onChange={(e) => setEmSource(e.target.value)}
+                          data-testid="field-em-source"
+                        >
+                          <option value="">選んでください</option>
+                          {view.emergencySources.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.title}
+                            </option>
+                          ))}
+                        </select>
+                        <div role="radiogroup" aria-label="緊急用務空域の確認結果" className="flex flex-col gap-3">
+                          {(["not_designated", "designated"] as const).map((r) => (
+                            <button
+                              key={r}
+                              type="button"
+                              role="radio"
+                              aria-checked={emResult === r}
+                              className={emResult === r ? BTN_SEL : BTN_OUTLINE}
+                              data-testid={`field-em-result-${r}`}
+                              onClick={() => setEmResult(r)}
+                            >
+                              <span aria-hidden>{emResult === r ? "◉" : "○"}</span>
+                              {FIELD_CHECK_RESULT_LABEL[r]}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          className={BTN}
+                          disabled={!sourceChosen}
+                          data-testid="field-em-submit"
+                          onClick={() => {
+                            if (!sourceChosen) return;
+                            onCheck("emergency_airspace", { result: emResult as FieldCheckResult, source: emSource });
+                            setEmSource("");
+                            setEmResult("");
+                          }}
+                        >
+                          {FIELD_CHECK_ACTION_LABEL.emergency_airspace}
+                        </button>
+                        {!sourceChosen ? <p data-testid="field-em-hint">情報源と結果を選ぶと記録できます。</p> : null}
                       </div>
-                      <button
-                        type="button"
-                        className={BTN}
-                        disabled={!sourceChosen}
-                        data-testid="field-em-submit"
-                        onClick={() => {
-                          if (!sourceChosen) return;
-                          onCheck("emergency_airspace", { result: emResult as FieldCheckResult, source: emSource });
-                          setEmSource("");
-                          setEmResult("");
-                        }}
-                      >
-                        {FIELD_CHECK_ACTION_LABEL.emergency_airspace}
+                    ) : null}
+                  </>
+                ) : null}
+
+                {item === "report_recheck" ? (
+                  <>
+                    <p data-testid="field-report-status">
+                      <span aria-hidden>{view.report.statusMark} </span>
+                      {view.report.requirementLabel}／{view.report.statusLabel}
+                    </p>
+                    {view.report.detail ? (
+                      <p data-testid="field-report-detail">
+                        {view.report.detail}
+                        {view.report.channelLabel ? `（${view.report.channelLabel}）` : ""}
+                      </p>
+                    ) : null}
+                    {view.report.notRequiredNote ? <p data-testid="field-report-not-required">{view.report.notRequiredNote}</p> : null}
+                    {/* Sprint 15（U-2）：通報の記録が無い・まだの計画では、離陸の前にそらばんへ記録するよう案内する（判定と離陸の未了は変えない） */}
+                    {(view.report.requirementKind === "required" || view.report.requirementKind === "confirm") && view.report.effectiveReportId === null ? (
+                      <p className={BOX_NOTE} data-testid="field-report-record-before-takeoff">
+                        {FIELD_REPORT_RECORD_BEFORE_TAKEOFF}
+                      </p>
+                    ) : null}
+                    {view.report.warning ? (
+                      <p className={BOX_WARN} role="alert" data-testid="field-report-warning">
+                        <span className="text-xl font-bold">！ 通報の確認</span>
+                        {view.report.warning}
+                      </p>
+                    ) : null}
+                    {view.report.warning ? (
+                      <a href={view.report.reportHref} className={BTN_OUTLINE} data-testid="field-report-open">
+                        {FIELD_REPORT_OPEN_LABEL}
+                      </a>
+                    ) : null}
+                    {!c.done && view.canRecord && !cancelled && view.report.canRecheck ? (
+                      <button type="button" className={BTN} data-testid="field-recheck-submit" onClick={() => onCheck("report_recheck")}>
+                        {FIELD_CHECK_ACTION_LABEL.report_recheck}
                       </button>
-                      {!sourceChosen ? <p data-testid="field-em-hint">情報源と結果を選ぶと記録できます。</p> : null}
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
+                    ) : null}
+                  </>
+                ) : null}
 
-              {item === "report_recheck" ? (
-                <>
-                  <p data-testid="field-report-status">
-                    <span aria-hidden>{view.report.statusMark} </span>
-                    {view.report.requirementLabel}／{view.report.statusLabel}
-                  </p>
-                  {view.report.detail ? (
-                    <p data-testid="field-report-detail">
-                      {view.report.detail}
-                      {view.report.channelLabel ? `（${view.report.channelLabel}）` : ""}
+                {item === "carry" ? (
+                  <>
+                    <p data-testid="field-permits">
+                      {plan.permitNumbers ? `許可・承認の番号：${plan.permitNumbers}` : "許可・承認の番号の登録はありません。"}
                     </p>
-                  ) : null}
-                  {view.report.notRequiredNote ? <p data-testid="field-report-not-required">{view.report.notRequiredNote}</p> : null}
-                  {/* Sprint 15（U-2）：通報の記録が無い・まだの計画では、離陸の前にそらばんへ記録するよう案内する（判定と離陸の未了は変えない） */}
-                  {(view.report.requirementKind === "required" || view.report.requirementKind === "confirm") && view.report.effectiveReportId === null ? (
-                    <p className={BOX_NOTE} data-testid="field-report-record-before-takeoff">
-                      {FIELD_REPORT_RECORD_BEFORE_TAKEOFF}
-                    </p>
-                  ) : null}
-                  {view.report.warning ? (
-                    <p className={BOX_WARN} role="alert" data-testid="field-report-warning">
-                      <span className="text-xl font-bold">！ 通報の確認</span>
-                      {view.report.warning}
-                    </p>
-                  ) : null}
-                  {view.report.warning ? (
-                    <a href={view.report.reportHref} className={BTN_OUTLINE} data-testid="field-report-open">
-                      {FIELD_REPORT_OPEN_LABEL}
-                    </a>
-                  ) : null}
-                  {!c.done && view.canRecord && !cancelled && view.report.canRecheck ? (
-                    <button type="button" className={BTN} data-testid="field-recheck-submit" onClick={() => onCheck("report_recheck")}>
-                      {FIELD_CHECK_ACTION_LABEL.report_recheck}
-                    </button>
-                  ) : null}
-                </>
-              ) : null}
+                    {plan.permitStates.length > 0 ? (
+                      <ul className="opx-note flex flex-col gap-3 text-lg leading-[1.7]" data-testid="field-permit-states">
+                        {plan.permitStates.map((n) => (
+                          <li key={n.numberText} data-testid="field-permit-state" data-status={n.status}>
+                            <span className="break-all sb-num">{n.numberText}</span>：{n.statusLabel}
+                          </li>
+                        ))}
+                        <li className="text-sb-ink-2">登録は利用者の入力です。許可書を携行し、書かれた条件を確認してください。</li>
+                      </ul>
+                    ) : null}
+                    {!c.done && view.canRecord && !cancelled ? (
+                      <button type="button" className={BTN} data-testid="field-carry-submit" onClick={() => onCheck("carry")}>
+                        {FIELD_CHECK_ACTION_LABEL.carry}
+                      </button>
+                    ) : null}
+                  </>
+                ) : null}
 
-              {item === "carry" ? (
-                <>
-                  <p data-testid="field-permits">
-                    {plan.permitNumbers ? `許可・承認の番号：${plan.permitNumbers}` : "許可・承認の番号の登録はありません。"}
-                  </p>
-                  {plan.permitStates.length > 0 ? (
-                    <ul className="opx-note flex flex-col gap-3 text-lg leading-[1.7]" data-testid="field-permit-states">
-                      {plan.permitStates.map((n) => (
-                        <li key={n.numberText} data-testid="field-permit-state" data-status={n.status}>
-                          <span className="break-all sb-num">{n.numberText}</span>：{n.statusLabel}
-                        </li>
-                      ))}
-                      <li className="text-sb-ink-2">登録は利用者の入力です。許可書を携行し、書かれた条件を確認してください。</li>
-                    </ul>
-                  ) : null}
-                  {!c.done && view.canRecord && !cancelled ? (
-                    <button type="button" className={BTN} data-testid="field-carry-submit" onClick={() => onCheck("carry")}>
-                      {FIELD_CHECK_ACTION_LABEL.carry}
-                    </button>
-                  ) : null}
-                </>
-              ) : null}
-
-              {c.eventId && view.canRecord ? (
-                <button
-                  type="button"
-                  className={BTN_OUTLINE}
-                  data-testid={`field-item-undo-${item}`}
-                  onClick={() => onUndo(c.eventId!, FIELD_CHECK_ITEM_LABEL[item])}
-                >
-                  {FIELD_UNDO_LABEL}
-                </button>
-              ) : null}
+                {c.eventId && view.canRecord ? (
+                  <button
+                    type="button"
+                    className={BTN_OUTLINE}
+                    data-testid={`field-item-undo-${item}`}
+                    onClick={() => onUndo(c.eventId!, FIELD_CHECK_ITEM_LABEL[item])}
+                  >
+                    {FIELD_UNDO_LABEL}
+                  </button>
+                ) : null}
+              </FieldFold>
             </li>
           );
         })}

@@ -1181,3 +1181,46 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
     line-height: 1.5;
   }
 }
+
+/* ===== v4：現場の済んだ確認の枠をたたむ（FieldFold） =====
+ * 見出しの行（題と状態・時刻）だけを出し、押すと中身が開く。押せる行は現場の寸法（56px）。右端に「開く／閉じる」の文字（墨・下線。現場の 7:1 を保つ）。フォーカスの輪は各画面共通のもの。
+ * 異常あり・注意ありはたたまない（field-client.tsx）。 */
+.field-fold {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.field-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: max(56px, var(--sb-hit));
+  cursor: pointer;
+  list-style: none;
+}
+.field-fold-summary::-webkit-details-marker {
+  display: none;
+}
+.field-fold-summary > div {
+  flex: 1;
+  min-width: 0;
+}
+.field-fold-summary::after {
+  content: "開く";
+  flex: none;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--sb-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field-fold[open] > .field-fold-summary::after {
+  content: "閉じる";
+}
+.field-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}

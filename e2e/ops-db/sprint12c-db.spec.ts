@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, request as pwRequest, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { gotoPlanOpen } from "./plan-screen";
-import { expandNextActions, openAllPlans, openUserMenu } from "../ops-menu";
+import { expandNextActions, openAllPlans, openFieldFold, openUserMenu } from "../ops-menu";
 import { collectTextSamples, expectContrast, expectFontSize, expectNoHorizontalScroll, expectTapTargets } from "../field-checks";
 
 // Sprint 12c の E2E-DB（契約 7〜13・15・16 の画面・通しの部分）。
@@ -681,6 +681,7 @@ test.describe("Sprint 12c E2E-DB：ホーム・メニュー・日誌・登録", 
     await page.getByTestId("field-em-submit").click();
     await expect(page.getByTestId("field-emergency-warning")).toContainText("緊急用務空域に指定されています");
     await expect(page.getByTestId("field-item-state-emergency_airspace")).toContainText("済");
+    await openFieldFold(page, "emergency_airspace");
     await expect(page.getByTestId("field-emergency-result")).toContainText("指定されている");
     await expect.poll(async () => (await getEvents(manager, plan.id)).filter((e) => e.kind === "check" && e.item === "emergency_airspace").length).toBe(1);
     // 取り消す（確認ダイアログは出ない）
@@ -723,6 +724,7 @@ test.describe("Sprint 12c E2E-DB：ホーム・メニュー・日誌・登録", 
     await expect(page.getByTestId("field-permits")).toBeVisible();
     await page.getByTestId("field-carry-submit").click();
     await expect(page.getByTestId("field-item-state-carry")).toContainText("済");
+    await openFieldFold(page, "carry");
     await page.getByTestId("field-item-undo-carry").click();
     await expect(page.getByTestId("field-item-state-carry")).toContainText("未");
 
@@ -1194,6 +1196,7 @@ test.describe("Sprint 12c E2E-DB：ホーム・メニュー・日誌・登録", 
       await expect(page.getByTestId("field-item-state-inspection")).toContainText("！");
       await expect(page.getByTestId("field-item-state-inspection")).toContainText("異常あり");
       await expect(page.getByTestId("field-emergency-warning")).toContainText("！");
+      await openFieldFold(page, "emergency_airspace");
       await expect(page.getByTestId("field-emergency-result")).toContainText("指定されている");
       await expect(page.getByTestId("field-item-state-report_recheck")).toContainText("－");
       await expect(page.getByTestId("field-item-state-report_recheck")).toContainText("未");
