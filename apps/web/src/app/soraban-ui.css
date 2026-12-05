@@ -2151,3 +2151,12 @@ a.sb-card-list:has([data-result="voided"]):hover {
     min-width: 8.5rem;
   }
 }
+
+/* v4（2026-12）：公開の / の導入文。太字の 1 文を独立した行にする（768px 以上）。
+ * 太字と続きの文が同じ行に並ぶと、和文の字体が読み込まれて太字の幅が変わったとき、続きの文が横にずれる（見出し内の layout-shift。sprint11b A-3）。
+ * 続きの文を行の頭から始めれば、字体が入れ替わっても横に動かない。 */
+@media (min-width: 768px) {
+  .sb-lead > strong {
+    display: block;
+  }
+}

@@ -319,6 +319,8 @@
 /* 仕上げ：画面の題（.opx-h1、PC 28px）と節の見出しの差を付ける。節の見出しは一段小さく（20px、PC 22px）、墨の線も題の 1 行分に収める */
 .ops-v2 .sb-sec-head {
   min-height: 40px;
+  /* v4：飾りの線をやめた分、見出しと中身の間を 12 → 8px に詰める（作業台の画面の長さ 10,400px の上限を保つ。sprint17-2 低-5） */
+  margin-bottom: 8px;
 }
 .ops-v2 .sb-sec-head h2 {
   font-size: 1.25rem;
