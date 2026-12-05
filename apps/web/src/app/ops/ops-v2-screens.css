@@ -1160,3 +1160,22 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* ===== v4：PC のホーム（1024px 以上）の右の列 =====
+ * 右の列は、近づく期限の下にクイック操作を縦に並べ、記号と文字を横 1 行にした行（高さ 56）にする。
+ * 左の列（準備カード・次の予定・主ボタン）と高さが釣り合い、右半分が空かない。スマホの 3 等分・1 行（HM-3）は変えない。 */
+@media (min-width: 1024px) {
+  .home-quick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-quick-btn {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 20px;
+  }
+  .home-quick-label {
+    line-height: 1.5;
+  }
+}

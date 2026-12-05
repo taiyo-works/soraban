@@ -28,13 +28,14 @@ export function ReportStatusCard({ plan }: { readonly plan: PlanDetailDto }) {
       <a href={action.href} data-variant="primary" className={`${buttonPrimaryClass} w-full`} data-testid="plan-primary-action" data-action-id={action.id}>
         {action.label}
       </a>
+      {/* 状況の行を先に置き、取消が必要の注意はその直後に（v4：375×812 の最初の画面に状況の行まで入れる。sprint17-2 L-2） */}
+      {voidedNoRecord ? null : <ReportStatusBox status={status} changes={plan.reportChanges} />}
       {cancelNotice ? (
         <p className="rounded-sb-m border-[1.5px] border-sb-v-no-fg bg-sb-base px-2 py-1 font-bold text-sb-ink" data-testid="plan-cancel-needed">
           <span aria-hidden className="mr-1">!!</span>
           {cancelNotice}
         </p>
       ) : null}
-      {voidedNoRecord ? null : <ReportStatusBox status={status} changes={plan.reportChanges} />}
       <DeadlineBox deadline={plan.report.deadline} compact />
       <ReportBox report={plan.report} compact part="body" voidedNoRecord={voidedNoRecord} />
     </section>

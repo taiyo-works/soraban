@@ -143,18 +143,25 @@ test.describe("A. 表示と配置", () => {
         const artEl = document.querySelector('[data-testid="hero-art"]');
         const verdict = document.querySelector('[data-testid="verdict-conclusion"]');
         let headerShift = 0;
+        const shiftedNodes: string[] = [];
         for (const s of w.__shifts) {
-          if (s.nodes.some((n) => n && header?.contains(n))) headerShift += s.value;
+          if (s.nodes.some((n) => n && header?.contains(n))) {
+            headerShift += s.value;
+            // 落ちたときに原因の要素が分かるよう、ずれた要素の名前を残す（判定には使わない）
+            for (const n of s.nodes) if (n && header?.contains(n)) shiftedNodes.push(`${n.nodeName.toLowerCase()}${n instanceof Element && n.className ? `.${String(n.className).split(" ").join(".")}` : ""}「${(n.textContent ?? "").slice(0, 24)}」 ${s.value.toFixed(5)}`);
+          }
         }
         const last = w.__lcp.at(-1) ?? null;
         return {
           headerShift,
+          shiftedNodes,
           lcpInArt: !!(last && artEl?.contains(last)),
           lcpInVerdict: !!(last && verdict?.contains(last)),
           lcpTag: last?.tagName ?? null,
           preloadedImages: document.querySelectorAll('link[rel="preload"][as="image"], img[fetchpriority="high"]').length,
         };
       });
+      if (result.headerShift !== 0) console.log(`[11b-3] 幅 ${width}px 見出し内のずれ: ${result.shiftedNodes.join(" ; ")}`);
       expect(result.headerShift, "見出し内の layout-shift の合計").toBe(0);
       expect(result.lcpInArt, `LCP の要素（${result.lcpTag}）が絵の中`).toBe(false);
       expect(result.lcpInVerdict, `LCP の要素（${result.lcpTag}）が結論カードの中`).toBe(false);
