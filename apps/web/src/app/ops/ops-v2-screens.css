@@ -288,13 +288,12 @@
   float: left;
   width: 100%;
   margin: 0 0 16px;
-  padding: 4px 0 4px 14px;
+  padding: 4px 0;
   border: 0;
-  border-left: 5px solid var(--sb-ink);
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   color: var(--sb-ink);
 }
 .opx-form > fieldset > legend + * {
@@ -314,7 +313,8 @@
 
 /* ===== 共通の .sb-*（unlayered）の上書き ===== */
 .sb-sec-head[data-tone="danger"] {
-  border-left-color: var(--sb-v-no-fg);
+  padding-left: 14px;
+  border-left: 5px solid var(--sb-v-no-fg);
 }
 /* 仕上げ：画面の題（.opx-h1、PC 28px）と節の見出しの差を付ける。節の見出しは一段小さく（20px、PC 22px）、墨の線も題の 1 行分に収める */
 .ops-v2 .sb-sec-head {
@@ -335,11 +335,11 @@
   gap: 6px;
 }
 .sb-sec-head:has(> .sb-sec-note-body) > h2 {
-  border-left: 5px solid var(--sb-ink);
-  padding: 4px 0 4px 14px;
+  padding: 4px 0;
 }
 .sb-sec-head[data-tone="danger"]:has(> .sb-sec-note-body) > h2 {
-  border-left-color: var(--sb-v-no-fg);
+  padding-left: 14px;
+  border-left: 5px solid var(--sb-v-no-fg);
 }
 /* 見出しの右に件数（次にやること） */
 .sb-sec-head.sb-sec-row {
@@ -585,8 +585,7 @@ html[data-mode="field"] .home-quick-btn {
 }
 .opx-wiz-heading {
   margin: 0;
-  padding: 4px 0 4px 14px;
-  border-left: 5px solid var(--sb-ink);
+  padding: 4px 0;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.4;
@@ -725,8 +724,6 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
  * 押す部品は 48px 以上・間 8px。選択中は薄い主色の面＋主色の 2px の縁＋チェックの記号（aria-pressed）。色・寸法はトークンだけ。 */
 .opx-quick-head {
   margin: 0;
-  padding-left: 10px;
-  border-left: 4px solid var(--sb-ink);
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.7;
@@ -921,8 +918,6 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
 }
 .opx-tile-h3 {
   margin: 0;
-  padding-left: 10px;
-  border-left: 4px solid var(--sb-ink);
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.4;
@@ -1078,4 +1073,17 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
   .opx-form[data-date-first] [data-testid="inspected"] > :not(legend):not(div) {
     grid-column: 1 / -1;
   }
+}
+
+/* ===== v4（2026-12、作り込み）：ホームの準備カードと次の予定 =====
+ * 面を塗るのは、止まっている（危険の）1 件だけ。注意・情報・安全は白い面のまま、左の帯と記号・文字で状態を示す（帯は残す＝色だけに頼らない）。
+ * 次の予定の日時は、計器のように数字で読めるよう一段大きく、墨で出す（14px → 18px）。 */
+.sb-card.home-prep.sb-card-state:not([data-state="danger"]) {
+  background: var(--sb-surface);
+}
+.home-next-card [data-testid="home-next-when"] {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--sb-ink);
 }
