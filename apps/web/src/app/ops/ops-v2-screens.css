@@ -1077,20 +1077,20 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
 
 /* ===== v4（2026-12、作り込み）：ホームの準備カードと次の予定 =====
  * 面を塗るのは、止まっている（危険の）1 件だけ。注意・情報・安全は白い面のまま、左の帯と記号・文字で状態を示す（帯は残す＝色だけに頼らない）。
- * 次の予定の日時は、計器のように数字で読めるよう一段大きく、墨で出す（14px → 18px）。 */
+ * 次の予定の日時は、計器のように数字で読めるよう墨・太さ 600 で出す（14px → 16px。行の高さは 21px のまま＝最初の画面の余裕を減らさない）。 */
 .sb-card.home-prep.sb-card-state:not([data-state="danger"]) {
   background: var(--sb-surface);
 }
 .home-next-card [data-testid="home-next-when"] {
-  font-size: 1.125rem;
-  line-height: 1.4;
+  font-size: 1rem;
+  line-height: 1.3125;
   font-weight: 600;
   color: var(--sb-ink);
 }
 
 /* ===== v4：現場の飛行前の確認の進み具合（計器の目盛り）と、済んだ枠を詰める =====
- * 数字は大きく（現場は 18px の本文の上に 40px の数字）。棒は主色の 1 本だけで、文字でも同じ数を出す（色だけに頼らない）。
- * 済んだ枠は、内容は消さずに余白だけを詰めて、画面の長さを縮める（押す部品の寸法は変えない）。 */
+ * 数字は大きく（現場の本文 18px・行の高さ 1.7 の文の中に 40px の数字）。棒は主色の 1 本だけで、文字でも同じ数を出す（色だけに頼らない）。
+ * 済んだ枠は、内容は消さずに上下の余白だけを詰めて（押す部品の間 12px は保つ）、画面の長さを縮める（押す部品の寸法は変えない）。 */
 .field-progress {
   display: flex;
   flex-direction: column;
@@ -1102,13 +1102,13 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
   align-items: baseline;
   flex-wrap: wrap;
   gap: 0 6px;
-  font-size: 1rem;
-  line-height: 1.4;
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
 .field-progress-done {
   font-size: 2.5rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.25;
 }
 .field-progress-bar {
   appearance: none;
@@ -1134,7 +1134,6 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
   border-radius: var(--sb-r-s);
 }
 .opx-box.opx-box-done {
-  gap: 8px;
   padding-block: 10px;
 }
 
@@ -1159,5 +1158,5 @@ main:has(> .opx-wiz-progress):has(form[data-step="2"], form[data-step="3"], form
 [data-testid="journal-list"] [data-testid="journal-row-takeoff-landing"],
 [data-testid="journal-list"] [data-testid="journal-row-minutes"] {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
 }
