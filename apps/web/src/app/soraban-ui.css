@@ -642,7 +642,9 @@ button.sb-state::after {
  * （値＋絵＋間は、等倍で約 110px、文字 200% で約 200px）。 */
 .sb-input[type="date"],
 .sb-input[type="time"] {
-  padding-inline: 8px;
+  /* 左右 4px（以前は 8px）。字体の輪郭補正（ヒンティング）で桁の送りが整数に丸まる環境（CI のランナー）では、
+   * 文字 200% の値の幅が約 2.8px 広がる（167.2 → 170.0）。余り 0.4px では収まらず落ちたため、余白を 8px 空ける。 */
+  padding-inline: 4px;
   letter-spacing: 0;
 }
 .sb-input[aria-invalid="true"] {
