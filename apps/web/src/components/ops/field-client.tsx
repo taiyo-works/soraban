@@ -899,7 +899,8 @@ export function FieldClient({
           const time = c.at ? hm(c.at) : null;
           return (
             <li key={item} className={!c.done ? BOX_TODO : c.abnormal ? BOX_BAD : BOX_DONE} data-testid={`field-item-${item}`} data-done={c.done ? "true" : "false"}>
-              <FieldFold fold={c.done && !c.abnormal} id={item}
+              {/* 異常あり・注意ありはたたまない：点検の異常（c.abnormal）、緊急用務空域の「指定されている」（c.designated）、通報の確認の警告（view.report.warning。再確認のあとに通報の記録が変わっても隠さない） */}
+              <FieldFold fold={c.done && !c.abnormal && !(item === "emergency_airspace" && c.designated) && !(item === "report_recheck" && view.report.warning)} id={item}
                 head={
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <h3 className="text-xl font-bold">{FIELD_CHECK_ITEM_LABEL[item]}</h3>

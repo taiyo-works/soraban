@@ -91,7 +91,7 @@ const createPlan = async (ctx: APIRequestContext, body: object): Promise<PlanJso
 type FieldView = {
   openFlightEventId: string | null;
   pendingJournalTakeoffEventIds: string[];
-  items: { item: string; done: boolean; stateLabel: string; eventId: string | null; inspectionId: string | null }[];
+  items: { item: string; done: boolean; stateLabel: string; eventId: string | null; inspectionId: string | null; warning?: string | null }[];
   flights: { takeoffEventId: string; takeoffAt: string; landingAt: string | null; landingEventId: string | null; phase: string; gaps: { item: string }[] }[];
 };
 const getField = async (ctx: APIRequestContext, planId: string): Promise<FieldView> => {
@@ -762,6 +762,88 @@ test.describe("Sprint 12c E2E-DB：ホーム・メニュー・日誌・登録", 
     await page.getByRole("button", { name: "すべて正常" }).click();
     await page.getByRole("button", { name: "保存", exact: true }).click();
     await expect(page).toHaveURL(/\/ops\/inspections\/[0-9a-f-]{36}$/);
+
+    await settle(manager, plan.id);
+    await settle(manager, plan2.id);
+    await manager.dispose();
+  });
+
+  test("10b. v4 の「たたむ」：済んだ確認は field-fold-* にたたまれて押すと開く。異常あり・注意あり（通報の警告）はたたまれない（再確認のあとに通報が変わっても警告が見える）", async ({ page }) => {
+    const manager = await apiAs(seeded("a-manager"));
+    const selfPilot = await pilotIdOf(seeded("a-pilot"));
+    const aircraft = await createAircraft(manager);
+    const plan = await createPlan(manager, nightPlan(aircraft.id, selfPilot));
+    await signIn(page.request, seeded("a-pilot"));
+    await fixClock(page, "12:00:10");
+    const dialogs = watchDialogs(page);
+
+    // 通報の記録を作る（確認を依頼した計画にだけ記録できる）
+    const req = await manager.post(`/api/ops/plans/${plan.id}/request-confirmation`, { data: { expectedVersion: plan.version } });
+    expect(req.status(), await req.text()).toBe(200);
+    const active = (await (await manager.get(`/api/ops/plans/${plan.id}`)).json()) as PlanJson;
+    const rep = await manager.post(`/api/ops/plans/${plan.id}/reports`, {
+      data: {
+        kind: "new",
+        expectedPlanVersion: active.version,
+        inputs: { flightSpeed: 40, assistantsNumber: 1 },
+        manual: { reportedAt: "2027-01-05T11:30", dipsNumber: "FP-E2E-FOLD1", confirmedDipsDone: true, confirmedMatchesLatest: true },
+      },
+    });
+    expect(rep.status(), await rep.text()).toBe(201);
+    await openField(page, plan.id);
+
+    // 未了の項目はたたまれない（枠そのものが無い）
+    await expect(page.getByTestId("field-item-state-report_recheck")).toContainText("未");
+    await expect(page.locator('[data-testid^="field-fold-"]')).toHaveCount(0);
+    await expect(page.getByTestId("field-report-status")).toBeVisible();
+
+    // 済んだら field-fold-* が出て、たたまれる（見出しの行だけが見え、中身は見えない）。押すと開く
+    await page.getByTestId("field-recheck-submit").click();
+    await expect(page.getByTestId("field-item-state-report_recheck")).toContainText("済");
+    const fold = page.getByTestId("field-fold-report_recheck");
+    await expect(fold).toHaveCount(1);
+    await expect(fold).not.toHaveAttribute("open", "");
+    await expect(page.getByTestId("field-item-state-report_recheck")).toBeVisible();
+    await expect(page.getByTestId("field-report-status")).toBeHidden();
+    await expect(page.getByTestId("field-item-undo-report_recheck")).toBeHidden();
+    await fold.locator(":scope > summary").click();
+    await expect(fold).toHaveAttribute("open", "");
+    await expect(page.getByTestId("field-report-status")).toBeVisible();
+    await expect(page.getByTestId("field-item-undo-report_recheck")).toBeVisible();
+
+    // 再確認のあとに通報の記録が変わる（予定開始の変更 → 通報の変更の確認）。済のままなら、警告つきの枠はたたまれず、警告が開いた状態で見える
+    const patch = await manager.patch(`/api/ops/plans/${plan.id}`, { data: { expectedVersion: active.version, reason: "開始時刻の変更", plannedStartAt: "2027-01-10T15:00" } });
+    expect(patch.status(), await patch.text()).toBe(200);
+    await openField(page, plan.id);
+    const view = await getField(manager, plan.id);
+    const item = view.items.find((i) => i.item === "report_recheck");
+    expect(item?.warning, "通報の変更の確認の警告が出る計画であること").toBeTruthy();
+    expect(item?.done, "再確認は済のまま残る").toBe(true);
+    await expect(page.getByTestId("field-item-state-report_recheck")).toContainText("済");
+    await expect(page.getByTestId("field-fold-report_recheck")).toHaveCount(0);
+    await expect(page.getByTestId("field-report-warning")).toBeVisible();
+    await expect(page.getByTestId("field-report-open")).toBeVisible();
+
+    // 異常ありの点検はたたまれない（警告が最初から見える）
+    const aircraft2 = await createAircraft(manager);
+    const plan2 = await createPlan(manager, planBody(aircraft2.id, selfPilot, { latitude: CLEAR_SPOT.lat, longitude: CLEAR_SPOT.lng }));
+    const abnormal = await manager.post("/api/ops/inspections", {
+      data: {
+        aircraftId: aircraft2.id,
+        pilotId: selfPilot,
+        inspectedAt: `${DAY}T11:30`,
+        timing: "pre_flight",
+        placeName: "本社 駐車場",
+        items: { ...ALL_NORMAL, propeller: { result: "abnormal", note: "欠け" } },
+        planId: plan2.id,
+      },
+    });
+    expect(abnormal.status(), await abnormal.text()).toBe(201);
+    await openField(page, plan2.id);
+    await expect(page.getByTestId("field-item-state-inspection")).toContainText("異常あり");
+    await expect(page.getByTestId("field-fold-inspection")).toHaveCount(0);
+    await expect(page.getByTestId("field-inspection-abnormal")).toBeVisible();
+    expect(dialogs).toEqual([]);
 
     await settle(manager, plan.id);
     await settle(manager, plan2.id);
