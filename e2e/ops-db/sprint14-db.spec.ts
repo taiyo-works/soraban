@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, request as pwRequest, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { expandNextActions } from "../ops-menu";
+import { expandNextActions, openFieldFold } from "../ops-menu";
 import { expectContrast, expectFontSize, expectNoHorizontalScroll, expectTapTargets } from "../field-checks";
 
 // Sprint 14 の E2E-DB（契約 D-1〜D-12）。DB と AUTH_PROVIDER=test・OPS_ENABLED=1 を与えた next start に対して実行する
@@ -171,6 +171,7 @@ for (const vp of [
       await expect(page.getByTestId("field-emergency-link").first()).toHaveAttribute("href", /^https:\/\/www\.mlit\.go\.jp\//);
       await page.getByTestId("field-restriction-submit").click();
       await expect(page.getByTestId("field-restriction-state")).toContainText("済");
+      await openFieldFold(page, "restriction");
       await page.getByTestId("field-restriction-undo").click();
       await expect(page.getByTestId("field-restriction-state")).toContainText("未");
 
@@ -186,6 +187,7 @@ for (const vp of [
       await page.getByTestId("field-site-third_party-none").click();
       await page.getByTestId("field-site-submit").click();
       await expect(page.getByTestId("field-site-state")).toContainText("済");
+      await openFieldFold(page, "site");
       await page.getByTestId("field-site-undo").click();
       await expect(page.getByTestId("field-site-state")).toContainText("未");
 
