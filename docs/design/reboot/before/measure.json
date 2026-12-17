@@ -1,0 +1,70 @@
+{
+  "base": "http://127.0.0.1:3300",
+  "planId": "99e67aa8-d234-4468-bacb-536de9e43c56",
+  "results": [
+    {
+      "screen": "ホーム",
+      "id": "ops-home",
+      "width": 375,
+      "scrollHeight": 1009,
+      "header": 48,
+      "headerVisible": true
+    },
+    {
+      "screen": "計画の主画面",
+      "id": "plan-main",
+      "width": 375,
+      "scrollHeight": 1984,
+      "header": 48,
+      "headerVisible": true
+    },
+    {
+      "screen": "現場",
+      "id": "field",
+      "width": 375,
+      "scrollHeight": 6900,
+      "header": null,
+      "headerVisible": false
+    },
+    {
+      "screen": "日誌",
+      "id": "journal",
+      "width": 375,
+      "scrollHeight": 1251,
+      "header": 48,
+      "headerVisible": true
+    },
+    {
+      "screen": "ホーム",
+      "id": "ops-home",
+      "width": 1280,
+      "scrollHeight": 874,
+      "header": 56,
+      "headerVisible": true
+    },
+    {
+      "screen": "計画の主画面",
+      "id": "plan-main",
+      "width": 1280,
+      "scrollHeight": 1496,
+      "header": 56,
+      "headerVisible": true
+    },
+    {
+      "screen": "現場",
+      "id": "field",
+      "width": 1280,
+      "scrollHeight": 5409,
+      "header": null,
+      "headerVisible": false
+    },
+    {
+      "screen": "日誌",
+      "id": "journal",
+      "width": 1280,
+      "scrollHeight": 953,
+      "header": 56,
+      "headerVisible": true
+    }
+  ]
+}
