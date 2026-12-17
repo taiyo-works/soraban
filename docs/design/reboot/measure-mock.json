@@ -4,13 +4,13 @@
     {
       "id": "today",
       "width": 375,
-      "scrollHeight": 995,
+      "scrollHeight": 975,
       "headerH": 56,
       "primaryCount": 1,
       "minFontPx": 14,
       "minFontText": "未送信 2",
       "smallTaps": [],
-      "firstItemBottom": 273,
+      "firstItemBottom": 252,
       "primaryBottom": 128,
       "openStages": 0,
       "hScroll": false

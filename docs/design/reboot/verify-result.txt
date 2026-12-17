@@ -1,0 +1,73 @@
+OK  K-3  暗い表示の記述 0 件（tokens-v1.css・reboot.css・見本の HTML）
+OK  K-4  橙の値 0・橙の変数 0（色の値 1193 個を走査。状態「注意」の琥珀 3 値は除く）。ロゴは画像（docs/brand/futuretec-logo-mark.png）
+OK  K-5  today 375: 青の塗りの主ボタン 1
+OK  K-7  today 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  today 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  today 1280: 青の塗りの主ボタン 1
+OK  K-7  today 1280: 押す部品の下限（48px）を割るもの 0
+OK  K-7  today 1280: 最小の文字 14px（補助の下限 14）
+OK  K-5  flight 375: 青の塗りの主ボタン 1
+OK  K-7  flight 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  flight 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  flight 1280: 青の塗りの主ボタン 1
+OK  K-7  flight 1280: 押す部品の下限（48px）を割るもの 0
+OK  K-7  flight 1280: 最小の文字 14px（補助の下限 14）
+OK  K-5  flight-returned 375: 青の塗りの主ボタン 1
+OK  K-7  flight-returned 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  flight-returned 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  flight-returned 1280: 青の塗りの主ボタン 1
+OK  K-7  flight-returned 1280: 押す部品の下限（48px）を割るもの 0
+OK  K-7  flight-returned 1280: 最小の文字 14px（補助の下限 14）
+OK  K-5  field 375: 青の塗りの主ボタン 1
+OK  K-7  field 375: 押す部品の下限（56px）を割るもの 0
+OK  K-7  field 375: 最小の文字 16px（補助の下限 16）
+OK  K-5  field 1280: 青の塗りの主ボタン 1
+OK  K-7  field 1280: 押す部品の下限（56px）を割るもの 0
+OK  K-7  field 1280: 最小の文字 16px（補助の下限 16）
+OK  K-5  map 375: 青の塗りの主ボタン 1
+OK  K-7  map 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  map 1280: 青の塗りの主ボタン 1
+OK  K-7  map 1280: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map 1280: 最小の文字 14px（補助の下限 14）
+OK  K-5  map-sheet2 375: 青の塗りの主ボタン 1
+OK  K-7  map-sheet2 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map-sheet2 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  map-sheet3 375: 青の塗りの主ボタン 1
+OK  K-7  map-sheet3 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map-sheet3 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  map-layers 375: 青の塗りの主ボタン 0
+OK  K-7  map-layers 375: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map-layers 375: 最小の文字 14px（補助の下限 14）
+OK  K-5  map-layers 1280: 青の塗りの主ボタン 1
+OK  K-7  map-layers 1280: 押す部品の下限（48px）を割るもの 0
+OK  K-7  map-layers 1280: 最小の文字 14px（補助の下限 14）
+OK  K-9  今日 375×812: 事項の 1 件目の下端 252px・「＋ 飛行を作る」の下端 128px（下のタブの上端は 748px）
+OK  K-10  flight 375: scrollHeight 1763（上限 3000）
+OK  K-10  flight 375: 開いている段階 1
+OK  K-10  flight 1280: scrollHeight 1248（上限 2200）
+OK  K-10  flight 1280: 開いている段階 1
+OK  K-10  flight-returned 375: scrollHeight 1612（上限 3000）
+OK  K-10  flight-returned 375: 開いている段階 1
+OK  K-10  flight-returned 1280: scrollHeight 1117（上限 2200）
+OK  K-10  flight-returned 1280: 開いている段階 1
+OK  K-12  today 375: ヘッダー 56px
+OK  K-12  today 1280: ヘッダー 56px
+OK  K-12  flight 375: ヘッダー 56px
+OK  K-12  flight 1280: ヘッダー 56px
+OK  K-12  flight-returned 375: ヘッダー 56px
+OK  K-12  field 375: ヘッダー 56px
+OK  K-12  field 1280: ヘッダー 56px
+OK  K-12  map-layers 1280: ヘッダー 56px
+OK  K-12  map 375: 帯なし（浮かせた「戻る」だけ）
+OK  K-11  差し戻し: 段階 3 の操作 0 個・理由の行「段階 2 の承認が済むまで、通報の操作は出ません。」
+OK  K-17  未の段階は破線の縁（computed border-style: dashed）・たたみの行 1
+OK  K-10  済んだ段階の行: 「済 1範囲と日時 1/4 10:42」56px／「済 2運航管理者の確認 ◇ 自己確認 1/4 11:20」70px
+OK  K-17  見出し（h1・h2）に飾りの線なし: 0px/0px/none, 0px/0px/none, 0px/0px/none
+OK  K-17  未の段階と判定（参考）の行は破線の縁
+OK  Q2  自己確認が記号（◇）と文字で出ている
+OK  K-15  背景 3（選択中 1）・重ねる（切り替え 4 ＋ 未収録 1）・プリセット 通報用・現場用・未収録の表示「緊急用務空域 データを収録していません。DIPS で確かめてください。 未収録」
+OK  K-7  現場: 着陸 80px・ほかのボタン 80/56px・「終了」96×56・本文 18px
+OK  K-12  ヘッダー: 画像 ../../brand/futuretec-logo-mark.png・大きな図形 0・地 rgb(255, 255, 255)・下線 1px・背景画像 none
+OK  K-13/K-14  禁止語・使わない語の走査（27 語 × 画面 10 枚）: 0 件 
+OK  K-13  「DIPS 接続」「連携」などの表示 0 件。ヘッダーの DIPS の状態は「DIPS 手動」

@@ -168,7 +168,7 @@ h1 { font-size: var(--sb-fs-h); line-height: 1.3; font-weight: 700; }
 .field-app { min-height: 100vh; display: flex; flex-direction: column; }
 .hd.fieldhd { padding: 0 0 0 16px; }
 .hd.fieldhd .fname { font-weight: 700; font-size: 1.125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hd.fieldhd .end { margin-left: auto; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 0 20px; border-left: var(--sb-rule-w) solid var(--sb-edge); font-weight: 700; font-size: 1.125rem; background: var(--sb-control); }
+.hd.fieldhd .end { margin-bottom: -1px; margin-left: auto; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; min-width: 96px; padding: 0 20px; border-left: var(--sb-rule-w) solid var(--sb-edge); font-weight: 700; font-size: 1.125rem; background: var(--sb-control); }
 .fmain { flex: 1; padding: 16px; max-width: 640px; width: 100%; margin: 0 auto; display: grid; gap: 16px; align-content: start; }
 .phase { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .phase b { font-size: 1.5rem; }

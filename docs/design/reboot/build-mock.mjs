@@ -102,7 +102,7 @@ function itemRow(state, word, title, sub) {
   return `<li><a class="item" href="#" data-role="item" data-state="${state}">${mk[state]}<div><div class="t"><b class="st-${state}">${word}</b>${title}</div><div class="s">${sub}</div></div><span class="chev">${ic.chev}</span></a></li>`;
 }
 const itemsAll = [
-  ["danger", "異常", "堤防の点検（16:00）", "飛行前点検でプロペラの傷を記録しました"],
+  ["danger", "異常", "堤防の点検（16:00）", "飛行前点検でプロペラの傷を記録"],
   ["warn", "未通報", "河川敷の空撮（13:30）", "DIPS への通報がまだ記録されていません"],
   ["warn", "確認待ち", "橋梁の撮影（1/6）", "運航管理者の確認を待っています"],
   ["warn", "期限", "操縦者の技能証明", "有効期限を確認する（41 日後）"],
