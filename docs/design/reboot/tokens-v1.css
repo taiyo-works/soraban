@@ -1,0 +1,113 @@
+/*
+ * そらばん デザイントークン V1 案（Sprint 49 A）。コンセプト「静かな管制室」。白地・墨・深い青 1 色（押すものだけ）。
+ * 名前は今の apps/web/src/app/soraban-tokens.css（v4）の --sb-* を使う。値を変えるものには「V1 変更」、V1 で新しく足すものには「V1 新規」、v4 から外すものには README の「51 で消す変数」。
+ * 印の無いものは v4 と同じ値。橙は変数にしない（ロゴの画像 docs/brand/futuretec-logo-mark.png の中だけ）。暗い表示の値は持たない。
+ * このファイルはアプリには入れない（51 で行う）。検査は check-contrast.mjs が読む。
+ */
+
+:root {
+  /* 地：V1 変更。ページの地も面も白。面の区別は影ではなく 1px の罫。くぼみ（入力欄の地・表の見出し・図表の背景）だけ薄い灰 */
+  --sb-base: #FFFFFF;            /* V1 変更（v4 #F6F7F9） */
+  --sb-surface: #FFFFFF;
+  --sb-sunken: #F4F6F9;          /* V1 変更（v4 #EEF1F5） */
+
+  --sb-control: #FFFFFF;
+  --sb-field: #FFFFFF;
+  --sb-hover: #E8F0FD;
+  --sb-mark-bg: #E8F0FD;
+
+  /* 文字：墨 3 段 */
+  --sb-ink: #1B2027;             /* V1 変更（v4 #14181F。決定書 D2 の例の値） */
+  --sb-ink-2: #3F4B5E;
+  --sb-ink-3: #5B6573;
+  --sb-ph: #5B6573;
+  --sb-ink-disabled: #8A93A1;    /* 無効の部品の文字だけ（補足・本文には使わない） */
+
+  /* 線 */
+  --sb-rule: #E1E5EB;            /* 区切り専用（飾り。コントラストの要件なし） */
+  --sb-edge: #6B7586;            /* 押せる部品の縁 */
+  --sb-focus: #1F5FE0;
+
+  /* 青：主ボタンと選択中の印だけ（Q4：今の主色をそのまま使う。変更なし） */
+  --sb-primary: #1F5FE0;
+  --sb-primary-press: #1C56CF;
+  --sb-primary-soft: #E8F0FD;
+  --sb-on-primary: #FFFFFF;
+
+  /* 状態：印・面・文字（記号と文字を併用）。緑=済、黄=要対応、赤=異常、灰=情報・未送信 */
+  --sb-st-safe-mark: #17794A;    --sb-st-safe-face: #E6F4EC;    --sb-st-safe-text: #0E5A35;
+  --sb-st-warn-mark: #9A5B00;    --sb-st-warn-face: #FDF1DC;    --sb-st-warn-text: #6B3F00;
+  --sb-st-danger-mark: #B42318;  --sb-st-danger-face: #FDE8E6;  --sb-st-danger-text: #8A1A12;
+  --sb-st-info-mark: #3F4B5E;    --sb-st-info-face: #EAEEF3;    --sb-st-info-text: #3F4B5E;
+  /* v4 の --sb-st-flying-*（水色）は V1 では持たない（青と紛らわしい）。飛行中は墨の ● と文字で示す */
+
+  /* 地図のレイヤー（V1 新規）。UI の青（色相 220°）から 30° 以上離し、橙・状態色とも別にする。色だけでなく縁の線種と模様で区別する（README の表） */
+  --sb-lyr-did: #B0307A;         /* DID：赤紫。斜線（右上がり）・実線の縁 */
+  --sb-lyr-airport: #6A3D9A;     /* 空港等の周辺：紫。格子・長い破線の縁 */
+  --sb-lyr-law: #0B7A75;         /* 小型無人機等飛行禁止法の区域：青緑。点・破線と点の縁 */
+  --sb-lyr-urgent: #5E7A1E;      /* 緊急用務空域：黄緑。データ未収録のため地図には描かない（一覧の印だけ）。点線の縁 */
+  --sb-lyr-own: #222222;         /* 自社の飛行：無彩色の墨（青みを持たせない）。太い実線の縁・薄い墨の面 */
+  --sb-map-land: #EEF0EC;        /* 地図の背景（淡色）の陸。地図の固定色 */
+  --sb-map-water: #D6DEE6;       /* 同、水面（青ではなく灰がかった色） */
+  --sb-map-road: #FFFFFF;
+  --sb-map-block: #E3E6E0;
+
+  /* 形：v4 と同じ */
+  --sb-r-card: 16px;
+  --sb-r-control: 12px;
+  --sb-r-sheet: 20px;
+  --sb-r-s: 4px;
+  --sb-pill: 9999px;
+  --sb-shadow: none;
+  --sb-shadow-float: none;       /* V1 変更（v4 0 -4px 24px rgba(20,24,31,.08)）。浮くものは 1px の罫で分ける */
+  --sb-rule-w: 1px;
+  --sb-mark-w: 2px;
+
+  /* 余白 */
+  --sb-sp-1: 4px;  --sb-sp-2: 8px;  --sb-sp-3: 12px; --sb-sp-4: 16px; --sb-sp-5: 20px;
+  --sb-sp-6: 24px; --sb-sp-8: 32px; --sb-sp-10: 40px; --sb-sp-12: 48px;
+
+  /* 寸法 */
+  --sb-hit-min: 48px;
+  --sb-hit: 48px;
+  --sb-hit-primary: 56px;
+  --sb-hit-row: 48px;
+  --sb-fs-h: 1.5rem;
+  --sb-fs-body: 1rem;
+  --sb-fs-note: 0.875rem;
+  --sb-header-h: 56px;           /* V1 新規：PC もスマホも 56（v4 スマホ 48） */
+  --sb-side-w: 80px;             /* V1 新規：PC の左の列（アイコンと語を縦に並べる） */
+  --sb-tab-h: 64px;              /* V1 新規：スマホの下のタブ */
+
+  --sb-dur: 180ms;
+  --sb-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 現場：手袋・日差し。7:1、罫を太く、押す部品を大きく、動きなし（値は v4 と同じ。暗の区画は持たない） */
+:root[data-mode="field"] {
+  --sb-ink-2: #2E3848;
+  --sb-ink-3: #3F4B5E;
+  --sb-ph: #3F4B5E;
+  --sb-edge: #4A5466;
+  --sb-rule: #8A93A1;
+  --sb-focus: #1848B0;
+  --sb-primary: #1848B0;
+  --sb-primary-press: #123A91;
+  --sb-st-safe-mark: #0E5A35;
+  --sb-st-warn-mark: #6B3F00;
+  --sb-st-danger-mark: #8A1A12;
+  --sb-st-info-text: #2E3848;
+  --sb-rule-w: 1.5px;
+  --sb-mark-w: 2.5px;
+  --sb-hit-min: 56px;
+  --sb-hit: 56px;
+  --sb-hit-primary: 64px;
+  --sb-hit-row: 64px;
+  --sb-fs-body: 1.125rem;
+  --sb-fs-note: 1rem;
+  --sb-dur: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --sb-dur: 0ms; }
+}
