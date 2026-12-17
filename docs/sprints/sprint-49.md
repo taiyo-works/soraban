@@ -1,6 +1,6 @@
 # Sprint 49: デザインの見本（今日・飛行・地図の 3 画面、配色 V1、ヘッダー）
 
-> 状態: 契約の案（2026-11-29 作成、2026-12-17 に main の v4 マージ後へ更新。承認待ち）。
+> 状態: 契約の案（2026-11-29 作成、2026-12-17 に main の v4 マージ後へ更新。承認済み（2026-12-17、NORI が推奨どおりに承認））。
 > 前提: `docs/planning/2026-11-29-reboot-decisions.md`（D1 A 案、D2 配色 V1）、`docs/spec.md` §4〜§6、`docs/design/usability-standard.md` §2。
 > 担当: **designer の設計フェーズ**。アプリのコード（`apps/`・`packages/`・`e2e/`）は変えない。成果物は `docs/design/reboot/` の静的な見本と文書だけ。
 > 全体の計画: `reboot-plan.md`。この見本の承認が 50（構造）と 51（色）の入力になる。
